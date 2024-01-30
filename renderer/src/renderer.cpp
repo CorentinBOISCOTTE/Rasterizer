@@ -1,0 +1,143 @@
+
+#include <cstdio>
+#include <cstring>
+#include <cassert>
+
+#include <imgui.h>
+
+#include <common/maths.hpp>
+
+#include "renderer_impl.hpp"
+
+rdrImpl* rdrInit(float* colorBuffer32Bits, float* depthBuffer, int width, int height)
+{
+    rdrImpl* renderer = new rdrImpl();
+
+    renderer->fb.colorBuffer = reinterpret_cast<float4*>(colorBuffer32Bits);
+    renderer->fb.depthBuffer = depthBuffer;
+    renderer->fb.width  = width;
+    renderer->fb.height = height;
+
+    renderer->viewport = Viewport{ 0, 0, width, height };
+
+    return renderer;
+}
+
+void rdrShutdown(rdrImpl* renderer)
+{
+    delete renderer;
+}
+
+void rdrSetProjection(rdrImpl* renderer, float* projectionMatrix)
+{
+    // TODO
+}
+
+void rdrSetView(rdrImpl* renderer, float* viewMatrix)
+{
+    // TODO
+}
+
+void rdrSetModel(rdrImpl* renderer, float* modelMatrix)
+{
+    // TODO
+}
+
+void rdrSetViewport(rdrImpl* renderer, int x, int y, int width, int height)
+{
+    // TODO
+}
+
+void rdrSetTexture(rdrImpl* renderer, float* colors32Bits, int width, int height)
+{
+    // TODO
+}
+
+void drawPixel(float4* colorBuffer, int width, int height, int x, int y, float4 color)
+{
+    // TODO
+}
+
+void drawLine(float4* colorBuffer, int width, int height, int x0, int y0, int x1, int y1, float4 color)
+{
+    int dx = abs(x1 - x0), sx = x0 < x1 ? 1 : -1;
+    int dy = abs(y1 - y0), sy = y0 < y1 ? 1 : -1;
+    int err = (dx > dy ? dx : -dy) / 2, e2;
+
+    for (;;) {
+        drawPixel(colorBuffer, width, height, x0, y0, color);
+        if (x0 == x1 && y0 == y1) break;
+        e2 = err;
+        if (e2 > -dx) { err -= dy; x0 += sx; }
+        if (e2 < dy) { err += dx; y0 += sy; }
+    }
+}
+
+void drawLine(const Framebuffer& fb, float3 p0, float3 p1, float4 color)
+{
+    drawLine(fb.colorBuffer, fb.width, fb.height, (int)roundf(p0.x), (int)roundf(p0.y), (int)roundf(p1.x), (int)roundf(p1.y), color);
+}
+
+float3 ndcToScreenCoords(float3 ndc, const Viewport& viewport)
+{
+    // TODO
+    return ndc;
+}
+
+void drawTriangle(rdrImpl* renderer, rdrVertex* vertices)
+{
+    // Store triangle vertices positions
+    float3 localCoords[3] = {
+        { vertices[0].x, vertices[0].y, vertices[0].z },
+        { vertices[1].x, vertices[1].y, vertices[1].z },
+        { vertices[2].x, vertices[2].y, vertices[2].z },
+    };
+
+    // Local space (v3) -> Clip space (v4)
+    // TODO
+    float4 clipCoords[3] = {
+        { float4{ localCoords[0], 1.f } },
+        { float4{ localCoords[1], 1.f } },
+        { float4{ localCoords[2], 1.f } },
+    };
+
+    // Clip space (v4) to NDC (v3)
+    // TODO
+    float3 ndcCoords[3] = {
+        { clipCoords[0].xyz },
+        { clipCoords[1].xyz },
+        { clipCoords[2].xyz },
+    };
+
+    // NDC (v3) to screen coords (v2)
+    // TODO
+    float3 screenCoords[3] = {
+        { ndcToScreenCoords(ndcCoords[0], renderer->viewport) },
+        { ndcToScreenCoords(ndcCoords[1], renderer->viewport) },
+        { ndcToScreenCoords(ndcCoords[2], renderer->viewport) },
+    };
+
+    // Draw triangle wireframe
+    drawLine(renderer->fb, screenCoords[0], screenCoords[1], renderer->lineColor);
+    drawLine(renderer->fb, screenCoords[1], screenCoords[2], renderer->lineColor);
+    drawLine(renderer->fb, screenCoords[2], screenCoords[0], renderer->lineColor);
+}
+
+void rdrDrawTriangles(rdrImpl* renderer, rdrVertex* vertices, int count)
+{
+    // Transform vertex list to triangles into colorBuffer
+    for (int i = 0; i < count; i += 3)
+    {
+        drawTriangle(renderer, &vertices[i]);
+    }
+}
+
+void rdrSetImGuiContext(rdrImpl* renderer, struct ImGuiContext* context)
+{
+    ImGui::SetCurrentContext(context);
+}
+
+void rdrShowImGuiControls(rdrImpl* renderer)
+{
+    ImGui::ColorEdit4("lineColor", renderer->lineColor.e);
+}
