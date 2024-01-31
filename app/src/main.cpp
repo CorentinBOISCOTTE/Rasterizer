@@ -17,6 +17,8 @@
 
 #include "framebuffer.hpp"
 
+#include <iostream>
+
 // Set to 0 to disable high perf GPU
 #if 1
 extern "C"
@@ -177,8 +179,8 @@ int main(int argc, char* argv[])
         // Setup matrices
         mat4x4 projection = camera.getProjection();
         mat4x4 view       = camera.getViewMatrix();
-        rdrSetProjection(renderer, projection.e);
-        rdrSetView(renderer, view.e);
+        rdrSetProjection(renderer, projection);
+        rdrSetView(renderer, view);
 
         // Render scene
         scnUpdate(scene, ImGui::GetIO().DeltaTime, renderer);
