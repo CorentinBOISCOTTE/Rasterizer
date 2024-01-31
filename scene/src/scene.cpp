@@ -53,16 +53,12 @@ void scnImpl::update(float deltaTime, rdrImpl* renderer)
 
     // Hard coded matrix
     // TODO: Remove this and use proper functions !
-    mat4x4 matrix = {
-        scale, 0.f, 0.f, 0.f,
-        0.f, scale, 0.f, 0.f,
-        0.f, 0.f, scale, 0.f,
-        (float)cos(time) * 0.5f, (float)sin(time) * 0.1f, 0.f, 1.f,
-    };
+    mat4x4 matrix = mat4::TRS({ 0.f, 0.f, 0.f }, { 0.f, 0.f, 0.f }, { 1.f, 1.f, 1.f });
+
 
     //matrix = matrix * mat4::rotateY((float)(time * 2.0));
 
-    rdrSetModel(renderer, matrix.e);
+    rdrSetModel(renderer, matrix);
 
     // Draw
     rdrDrawTriangles(renderer, vertices.data(), (int)vertices.size());
