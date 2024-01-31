@@ -17,8 +17,8 @@ rdrImpl* rdrInit(float* colorBuffer32Bits, float* depthBuffer, int width, int he
     renderer->fb.depthBuffer = depthBuffer;
     renderer->fb.width  = width;
     renderer->fb.height = height;
-
     renderer->viewport = Viewport{ 0, 0, width, height };
+    renderer->model = mat4::identity();
 
     return renderer;
 }
@@ -28,19 +28,19 @@ void rdrShutdown(rdrImpl* renderer)
     delete renderer;
 }
 
-void rdrSetProjection(rdrImpl* renderer, float* projectionMatrix)
+void rdrSetProjection(rdrImpl* renderer, mat4x4 projectionMatrix)
 {
     // TODO
 }
 
-void rdrSetView(rdrImpl* renderer, float* viewMatrix)
+void rdrSetView(rdrImpl* renderer, mat4x4 viewMatrix)
 {
-    // TODO
+    renderer->view = viewMatrix;
 }
 
-void rdrSetModel(rdrImpl* renderer, float* modelMatrix)
+void rdrSetModel(rdrImpl* renderer, mat4x4 modelMatrix)
 {
-    // TODO
+    renderer->model = modelMatrix;
 }
 
 void rdrSetViewport(rdrImpl* renderer, int x, int y, int width, int height)
@@ -63,6 +63,7 @@ void drawLine(float4* colorBuffer, int width, int height, int x0, int y0, int x1
     int dx = abs(x1 - x0), sx = x0 < x1 ? 1 : -1;
     int dy = abs(y1 - y0), sy = y0 < y1 ? 1 : -1;
     int err = (dx > dy ? dx : -dy) / 2, e2;
+
 
     for (;;) {
         drawPixel(colorBuffer, width, height, x0, y0, color);
@@ -87,18 +88,23 @@ float3 ndcToScreenCoords(float3 ndc, const Viewport& viewport)
 void drawTriangle(rdrImpl* renderer, rdrVertex* vertices)
 {
     // Store triangle vertices positions
-    float3 localCoords[3] = {
-        { vertices[0].x, vertices[0].y, vertices[0].z },
-        { vertices[1].x, vertices[1].y, vertices[1].z },
-        { vertices[2].x, vertices[2].y, vertices[2].z },
+    float4 localCoords[3] = {
+        { vertices[0].x, vertices[0].y, vertices[0].z, 1 },
+        { vertices[1].x, vertices[1].y, vertices[1].z, 1 },
+        { vertices[2].x, vertices[2].y, vertices[2].z, 1 },
     };
 
+    float4 worldCoords[3] = {
+        renderer->model * localCoords[0],
+        renderer->model * localCoords[1],
+        renderer->model * localCoords[2],
+    };
     // Local space (v3) -> Clip space (v4)
     // TODO
     float4 clipCoords[3] = {
-        { float4{ localCoords[0], 1.f } },
-        { float4{ localCoords[1], 1.f } },
-        { float4{ localCoords[2], 1.f } },
+        localCoords[0],
+        localCoords[1],
+        localCoords[2],
     };
 
     // Clip space (v4) to NDC (v3)

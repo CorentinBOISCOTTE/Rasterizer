@@ -31,9 +31,9 @@ RDR_API rdrImpl* rdrInit(float* colorBuffer32Bits, float* depthBuffer, int width
 RDR_API void rdrShutdown(rdrImpl* renderer);
 
 // Matrix setup
-RDR_API void rdrSetProjection(rdrImpl* renderer, float* projectionMatrix);
-RDR_API void rdrSetView(rdrImpl* renderer, float* viewMatrix);
-RDR_API void rdrSetModel(rdrImpl* renderer, float* modelMatrix);
+RDR_API void rdrSetProjection(rdrImpl* renderer, mat4x4 projectionMatrix);
+RDR_API void rdrSetView(rdrImpl* renderer, mat4x4 viewMatrix);
+RDR_API void rdrSetModel(rdrImpl* renderer, mat4x4 modelMatrix);
 RDR_API void rdrSetViewport(rdrImpl* renderer, int x, int y, int width, int height);
 
 // Texture setup
