@@ -13,7 +13,13 @@ struct CameraInputs
 
 struct Camera
 {
-    Camera(int width, int height);
+    Camera(int _width, int _height);
+
+    int width;
+    int height;
+    float deltaX;
+    float deltaY;
+    float forward;
 
     void update(float deltaTime, const CameraInputs& inputs);
     mat4x4 getViewMatrix();

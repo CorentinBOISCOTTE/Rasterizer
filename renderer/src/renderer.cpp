@@ -30,7 +30,7 @@ void rdrShutdown(rdrImpl* renderer)
 
 void rdrSetProjection(rdrImpl* renderer, mat4x4 projectionMatrix)
 {
-    // TODO
+    renderer->projection = projectionMatrix;
 }
 
 void rdrSetView(rdrImpl* renderer, mat4x4 viewMatrix)
@@ -45,7 +45,10 @@ void rdrSetModel(rdrImpl* renderer, mat4x4 modelMatrix)
 
 void rdrSetViewport(rdrImpl* renderer, int x, int y, int width, int height)
 {
-    // TODO
+    renderer->viewport.x = x;
+    renderer->viewport.y = y;
+    renderer->viewport.width = width;
+    renderer->viewport.height = height;
 }
 
 void rdrSetTexture(rdrImpl* renderer, float* colors32Bits, int width, int height)
@@ -55,7 +58,9 @@ void rdrSetTexture(rdrImpl* renderer, float* colors32Bits, int width, int height
 
 void drawPixel(float4* colorBuffer, int width, int height, int x, int y, float4 color)
 {
-    // TODO
+    int pixelIndex = y * width + x;
+    if (pixelIndex < width * height && pixelIndex > 0 && x > 0 && y > 0 && x < width && y < height)
+    colorBuffer[pixelIndex] = color;
 }
 
 void drawLine(float4* colorBuffer, int width, int height, int x0, int y0, int x1, int y1, float4 color)
@@ -81,7 +86,9 @@ void drawLine(const Framebuffer& fb, float3 p0, float3 p1, float4 color)
 
 float3 ndcToScreenCoords(float3 ndc, const Viewport& viewport)
 {
-    // TODO
+    ndc.x = (ndc.x + 1) * viewport.width * 0.5f + viewport.x;
+    ndc.y = (1 + ndc.y) * viewport.height * 0.5f + viewport.y;
+
     return ndc;
 }
 
@@ -94,29 +101,23 @@ void drawTriangle(rdrImpl* renderer, rdrVertex* vertices)
         { vertices[2].x, vertices[2].y, vertices[2].z, 1 },
     };
 
-    float4 worldCoords[3] = {
-        renderer->model * localCoords[0],
-        renderer->model * localCoords[1],
-        renderer->model * localCoords[2],
-    };
+    mat4x4 MVP = renderer->projection * renderer->view * renderer->model;
+    
     // Local space (v3) -> Clip space (v4)
-    // TODO
     float4 clipCoords[3] = {
-        localCoords[0],
-        localCoords[1],
-        localCoords[2],
+        MVP * localCoords[0],
+        MVP * localCoords[1],
+        MVP * localCoords[2],
     };
-
+    
     // Clip space (v4) to NDC (v3)
-    // TODO
     float3 ndcCoords[3] = {
-        { clipCoords[0].xyz },
-        { clipCoords[1].xyz },
-        { clipCoords[2].xyz },
+        { clipCoords[0].xyz / clipCoords[0].w },
+        { clipCoords[1].xyz / clipCoords[1].w },
+        { clipCoords[2].xyz / clipCoords[2].w },
     };
 
     // NDC (v3) to screen coords (v2)
-    // TODO
     float3 screenCoords[3] = {
         { ndcToScreenCoords(ndcCoords[0], renderer->viewport) },
         { ndcToScreenCoords(ndcCoords[1], renderer->viewport) },

@@ -1,5 +1,5 @@
 #pragma once
-
+#include "common/maths.hpp"
 #ifdef RDR_EXPORTS
 #define RDR_API __declspec(dllexport)
 #else

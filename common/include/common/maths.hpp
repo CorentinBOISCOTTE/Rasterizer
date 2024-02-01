@@ -32,9 +32,11 @@ namespace mat4
     mat4x4 TRS(float3 translate, float3 theta, float3 scale);
     mat4x4 Transposed(mat4x4 matrix);
     mat4x4 InvertTranslate(float3 translate);
-    //mat4x4 frustum(float left, float right, float bottom, float top, float near, float far);
-    //mat4x4 perspective(float fovY, float aspect, float near, float far);
-    //mat4x4 rotateY(float angleRadians);
+    mat4x4 frustum(float left, float right, float bottom, float top, float near, float far);
+    mat4x4 perspective(float fovY, float aspect, float near, float far);
+    mat4x4 rotateX(float angleRadians);
+    mat4x4 rotateY(float angleRadians);
+    mat4x4 rotateZ(float angleRadians);
 }
 
 inline float4 operator*(const mat4x4& m, float4 v)
@@ -44,7 +46,7 @@ inline float4 operator*(const mat4x4& m, float4 v)
     result.x = m.e[0] * v.x + m.e[1] * v.y + m.e[2] * v.z + m.e[3] * v.w;
     result.y = m.e[4] * v.x + m.e[5] * v.y + m.e[6] * v.z + m.e[7] * v.w;
     result.z = m.e[8] * v.x + m.e[9] * v.y + m.e[10] * v.z + m.e[11] * v.w;
-    result.w = m.e[12] * v.x + m.e[12] * v.y + m.e[14] * v.z + m.e[15] * v.w;
+    result.w = m.e[12] * v.x + m.e[13] * v.y + m.e[14] * v.z + m.e[15] * v.w;
 
     return result;
 }

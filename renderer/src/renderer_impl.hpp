@@ -26,5 +26,6 @@ struct rdrImpl
     Viewport viewport;
     mat4x4 model;
     mat4x4 view;
+    mat4x4 projection;
     float4 lineColor = { 1.f, 1.f, 1.f, 1.f };
 };
