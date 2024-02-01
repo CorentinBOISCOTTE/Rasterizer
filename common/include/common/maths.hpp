@@ -73,6 +73,11 @@ inline mat4x4 operator*(const mat4x4& a, const mat4x4& b)
     return result;
 }
 
-//inline float3 operator/(float3 v, float a)
-//{
-//}
+inline float3 operator/(float3 v, float a)
+{
+    v.x /= a;
+    v.y /= a;
+    v.z /= a;
+
+    return v;
+}
