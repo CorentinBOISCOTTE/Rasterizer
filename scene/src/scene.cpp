@@ -51,8 +51,6 @@ void scnImpl::update(float deltaTime, rdrImpl* renderer)
 {
     // HERE: Update (if needed) and display the scene
 
-    // Hard coded matrix
-    // TODO: Remove this and use proper functions !
     mat4x4 matrix = mat4::TRS({ 0.f, 0.f, 2.f }, { 0.f, (float)time * 2.f, 0.f }, { 1.f, 1.f, 1.f });
     mat4x4 matrix2 = mat4::TRS({ 3.f, 0.f, 7.f }, { 0.f, (float)time * 2.f, 0.f }, { 1.f, 1.f, 1.f });
 

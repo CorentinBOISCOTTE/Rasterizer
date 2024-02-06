@@ -3,6 +3,7 @@
 #include <cmath>
 
 #include "types.hpp"
+#include <stdbool.h>
 
 // Constant and common maths functions
 namespace maths
@@ -82,4 +83,20 @@ inline float3 operator/(float3 v, float a)
     v.z /= a;
 
     return v;
+}
+
+inline bool operator>=(float3 v, float a)
+{
+    if (v.x >= a && v.y >= a && v.z >= a)
+        return true;
+
+    return false;
+}
+
+inline bool operator<=(float3 v, float a)
+{
+    if (v.x <= a && v.y <= a && v.z <= a)
+        return true;
+
+    return false;
 }

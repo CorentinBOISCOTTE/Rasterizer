@@ -110,6 +110,11 @@ void drawTriangle(rdrImpl* renderer, rdrVertex* vertices)
         MVP * localCoords[2],
     };
     
+    if (clipCoords[0].xyz >= -clipCoords[0].w || clipCoords[0].xyz <= clipCoords[0].w && clipCoords[0].w <= 0)
+        if (clipCoords[1].xyz >= -clipCoords[1].w || clipCoords[1].xyz <= clipCoords[1].w && clipCoords[1].w <= 0)
+            if (clipCoords[2].xyz >= -clipCoords[2].w || clipCoords[2].xyz <= clipCoords[2].w && clipCoords[0].w <= 0)
+                return;
+
     // Clip space (v4) to NDC (v3)
     float3 ndcCoords[3] = {
         { clipCoords[0].xyz / clipCoords[0].w },

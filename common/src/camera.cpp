@@ -23,23 +23,22 @@ void Camera::update(float deltaTime, const CameraInputs& inputs)
 {
     deltaX += inputs.deltaX * 0.05f * deltaTime;
     deltaY += inputs.deltaY * 0.05f * deltaTime;
-    std::cout << sin(deltaX) << std::endl;
 
     if (inputs.moveForward == true)
     {
-        forward += 1.f * deltaTime;
+        forward += deltaTime;
     }
 
     if (inputs.moveBackward == true)
     {
-        forward -= 1.f * deltaTime;
+        forward -= deltaTime;
     }
 }
 
 mat4x4 Camera::getViewMatrix()
 {
     mat4x4 rotationInverse = mat4::Transposed(mat4::Rotate({ deltaY, -deltaX, 0.f }));
-    mat4x4 translationInverse = mat4::InvertTranslate({ forward * sin(deltaX), 0.f, forward * fabs(cos(deltaX)) });
+    mat4x4 translationInverse = mat4::InvertTranslate({ forward * -sin(deltaX), 0.f, forward * cos(deltaX) });
 
     mat4x4 viewMatrix = rotationInverse * translationInverse;
 
