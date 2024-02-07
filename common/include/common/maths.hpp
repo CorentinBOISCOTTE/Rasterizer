@@ -13,6 +13,46 @@ namespace maths
     inline float cos(float x) { return cosf(x); }
     inline float sin(float x) { return sinf(x); }
     inline float tan(float x) { return tanf(x); }
+
+    inline float DotProduct2D(float3 v1, float3 v2)
+    {
+        return v1.x * v2.x + v1.y * v2.y;
+    }
+
+    inline float CrossProduct(float v1Norm, float v2Norm, float angle)
+    {
+        return v1Norm * v2Norm * sin(angle);
+    }
+
+    inline float TriangleArea(float3 v1, float3 v2)
+    {
+        float v1Norm = sqrtf(powf(v1.x, 2.f) + powf(v1.y, 2.f));
+        float v2Norm = sqrtf(powf(v2.x, 2.f) + powf(v2.y, 2.f));
+        float dotProduct = DotProduct2D(v1, v2);
+        if (v1Norm * v2Norm <= 0.f)
+            return 0.f;
+        float angle = acosf(dotProduct / (v1Norm * v2Norm));
+
+        float area = CrossProduct(v1Norm, v2Norm, angle) * 0.5f;
+
+        return area;
+    }
+
+    inline float Min(float a, float b)
+    {
+        if (b <= a)
+            return b;
+        else
+            return a;
+    }
+
+    inline float Max(float a, float b)
+    {
+        if (b >= a)
+            return b;
+        else
+            return a;
+    }
 }
 
 namespace mat4
@@ -99,4 +139,16 @@ inline bool operator<=(float3 v, float a)
         return true;
 
     return false;
+}
+
+inline float4 operator*(float4 f1, float f2)
+{
+    float4 result = { f1.x * f2, f1.y * f2, f1.z * f2, f1.w };
+
+    return result;
+}
+
+inline float4 operator+(float4 f1, float4 f2)
+{
+    return { f1.x + f2.x, f1.y + f2.y, f1.z + f2.z, f1.w + f2.w };
 }

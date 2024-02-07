@@ -92,7 +92,7 @@ float3 ndcToScreenCoords(float3 ndc, const Viewport& viewport)
     return ndc;
 }
 
-void drawTriangle(rdrImpl* renderer, rdrVertex* vertices)
+void drawTriangleLines(rdrImpl* renderer, rdrVertex* vertices)
 {
     // Store triangle vertices positions
     float4 localCoords[3] = {
@@ -133,6 +133,79 @@ void drawTriangle(rdrImpl* renderer, rdrVertex* vertices)
     drawLine(renderer->fb, screenCoords[0], screenCoords[1], renderer->lineColor);
     drawLine(renderer->fb, screenCoords[1], screenCoords[2], renderer->lineColor);
     drawLine(renderer->fb, screenCoords[2], screenCoords[0], renderer->lineColor);
+}
+
+void drawTriangle(rdrImpl* renderer, rdrVertex* vertices)
+{
+    // Store triangle vertices positions
+    float4 localCoords[3] = {
+        { vertices[0].x, vertices[0].y, vertices[0].z, 1 },
+        { vertices[1].x, vertices[1].y, vertices[1].z, 1 },
+        { vertices[2].x, vertices[2].y, vertices[2].z, 1 },
+    };
+
+    mat4x4 MVP = renderer->projection * renderer->view * renderer->model;
+
+    // Local space (v3) -> Clip space (v4)
+    float4 clipCoords[3] = {
+        MVP * localCoords[0],
+        MVP * localCoords[1],
+        MVP * localCoords[2],
+    };
+
+    if (clipCoords[0].xyz >= -clipCoords[0].w || clipCoords[0].xyz <= clipCoords[0].w && clipCoords[0].w <= 0)
+        if (clipCoords[1].xyz >= -clipCoords[1].w || clipCoords[1].xyz <= clipCoords[1].w && clipCoords[1].w <= 0)
+            if (clipCoords[2].xyz >= -clipCoords[2].w || clipCoords[2].xyz <= clipCoords[2].w && clipCoords[0].w <= 0)
+                return;
+
+    // Clip space (v4) to NDC (v3)
+    float3 ndcCoords[3] = {
+        { clipCoords[0].xyz / clipCoords[0].w },
+        { clipCoords[1].xyz / clipCoords[1].w },
+        { clipCoords[2].xyz / clipCoords[2].w },
+    };
+
+    // NDC (v3) to screen coords (v2)
+    float3 screenCoords[3] = {
+        { ndcToScreenCoords(ndcCoords[0], renderer->viewport) },
+        { ndcToScreenCoords(ndcCoords[1], renderer->viewport) },
+        { ndcToScreenCoords(ndcCoords[2], renderer->viewport) },
+    };
+
+    float4 color0 = { 1.f, 0.f, 0.f, 1.f };
+    float4 color1 = { 0.f, 1.f, 0.f, 1.f };
+    float4 color2 = { 0.f, 0.f, 1.f, 1.f };
+
+    float minX = maths::Min(screenCoords[0].x, maths::Min(screenCoords[1].x, screenCoords[2].x));
+    float maxX = maths::Max(screenCoords[0].x, maths::Max(screenCoords[1].x, screenCoords[2].x));
+    float minY = maths::Min(screenCoords[0].y, maths::Min(screenCoords[1].y, screenCoords[2].y));
+    float maxY = maths::Max(screenCoords[0].y, maths::Max(screenCoords[1].y, screenCoords[2].y));
+
+    float3 v1 = { screenCoords[1].x - screenCoords[0].x, screenCoords[1].y - screenCoords[0].y, 0.f };
+    float3 v2 = { screenCoords[2].x - screenCoords[0].x, screenCoords[2].y - screenCoords[0].y, 0.f };
+
+    float triangleArea = maths::TriangleArea(v1, v2);
+
+    for (int x = minX; x <= maxX; x++)
+    {
+        for (int y = minY; y <= maxY; y++)
+        {
+            float3 pA = { screenCoords[0].x - (float)x, screenCoords[0].y - (float)y, 0.f };
+            float3 pB = { screenCoords[1].x - (float)x, screenCoords[1].y - (float)y, 0.f };
+            float3 pC = { screenCoords[2].x - (float)x, screenCoords[2].y - (float)y, 0.f };
+
+            float area1 = { maths::TriangleArea(pA, pB) };
+            float area2 = { maths::TriangleArea(pA, pC) };
+            float area3 = { maths::TriangleArea(pB, pC) };
+
+            float w1 = area1 / triangleArea;
+            float w2 = area2 / triangleArea;
+            float w3 = area3 / triangleArea;
+
+            if (w1 >= 0.f && w2 >= 0.f && w3 >= 0.f && w1 <= 1.f && w2 <= 1.f && w3 <= 1.f && w1 + w2 + w3 <= 1.f)
+                drawPixel(renderer->fb.colorBuffer, renderer->fb.width, renderer->fb.height, (float)x, (float)y, (color0 * w1) + (color1 * w2) + (color2 * w3));
+        }
+    }
 }
 
 void rdrDrawTriangles(rdrImpl* renderer, rdrVertex* vertices, int count)
