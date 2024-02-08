@@ -20,7 +20,7 @@ rdrImpl* rdrInit(float* colorBuffer32Bits, float* depthBuffer, int width, int he
     renderer->viewport = Viewport{ 0, 0, width, height };
     renderer->model = mat4::identity();
 
-    renderer->fb.depthBuffer = new float[800 * 600];
+    renderer->fb.depthBuffer = new float[width * height];
 
     for (unsigned int y = 0; y < height; y++)
     {
@@ -208,10 +208,10 @@ void drawTriangle(rdrImpl* renderer, rdrVertex* vertices)
 
             if (w1 >= 0.f && w2 >= 0.f && w3 >= 0.f)
             {
-                float z = (screenCoords[0].z + screenCoords[1].z + screenCoords[2].z);
+                float z = (w1 + w2 + w3) / 3;
                 if (z < renderer->fb.depthBuffer[y, x])
                 {
-                    renderer->fb.depthBuffer[y, x] = z;
+                    //renderer->fb.depthBuffer[y, x] = z;
                     drawPixel(renderer->fb.colorBuffer, renderer->fb.width, renderer->fb.height, x, y, (color0 * w1) + (color1 * w2) + (color2 * w3));
                 }
             }
