@@ -75,7 +75,7 @@ void scnImpl::showImGuiControls()
     {
         translation = { 0.f, 0.f, 2.f };
         rotation = { 0.f, 0.f, 0.f };
-        scaling = { 0.2f, 0.2f, 0.2f };
+        scaling = { 0.5f, 0.5f, 0.5f };
     };
 
     ImGui::SameLine();

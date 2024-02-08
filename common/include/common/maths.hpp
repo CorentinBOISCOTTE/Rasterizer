@@ -14,26 +14,9 @@ namespace maths
     inline float sin(float x) { return sinf(x); }
     inline float tan(float x) { return tanf(x); }
 
-    inline float DotProduct2D(float3 v1, float3 v2)
+    inline float TriangleArea(float3 p1, float3 p2, float3 p3)
     {
-        return v1.x * v2.x + v1.y * v2.y;
-    }
-
-    inline float CrossProduct(float v1Norm, float v2Norm, float angle)
-    {
-        return v1Norm * v2Norm * sin(angle);
-    }
-
-    inline float TriangleArea(float3 v1, float3 v2)
-    {
-        float v1Norm = sqrtf(powf(v1.x, 2.f) + powf(v1.y, 2.f));
-        float v2Norm = sqrtf(powf(v2.x, 2.f) + powf(v2.y, 2.f));
-        float dotProduct = DotProduct2D(v1, v2);
-        if (v1Norm * v2Norm <= 0.f)
-            return 0.f;
-        float angle = acosf(dotProduct / (v1Norm * v2Norm));
-
-        float area = CrossProduct(v1Norm, v2Norm, angle) * 0.5f;
+        float area = p1.x * (p2.y - p3.y) + p2.x * (p3.y - p1.y) + p3.x * (p1.y - p2.y);
 
         return area;
     }
