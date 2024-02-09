@@ -16,8 +16,8 @@ namespace maths
 
     inline float TriangleArea(float3 p1, float3 p2, float3 p3)
     {
-        float area = p1.x * (p2.y - p3.y) + p2.x * (p3.y - p1.y) + p3.x * (p1.y - p2.y);
-
+        float area = (p1.x * (p2.y - p3.y) + p2.x * (p3.y - p1.y) + p3.x * (p1.y - p2.y));
+        area *= 0.5f;
         return area;
     }
 

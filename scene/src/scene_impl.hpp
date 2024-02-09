@@ -23,7 +23,7 @@ private:
     float _rotation = 0.f;
     float _scaling = 0.5f;
 
-    bool proportional;
+    bool proportional = false;
 
     float3 translation = { 0.f , 0.f , 2.f };
     float3 rotation = { 0.f, 0.f, 0.f };

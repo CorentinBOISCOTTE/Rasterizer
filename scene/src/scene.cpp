@@ -53,16 +53,18 @@ void scnImpl::update(float deltaTime, rdrImpl* renderer)
 
     mat4x4 matrix = mat4::TRS(translation, rotation, scaling);
     mat4x4 matrix2 = mat4::TRS({ 3.f + translation.x, translation.y, 7.f + translation.z }, { rotation.x, (float)time * 2.f + rotation.y, rotation.z }, scaling);
-
+    mat4x4 matrix3 = mat4::TRS({ 3.f - translation.x, translation.y, 4.f + translation.z }, rotation, scaling);
 
     //matrix = matrix * mat4::rotateY((float)(time * 2.0));
 
-    rdrSetModel(renderer, matrix);
 
     // Draw
+    rdrSetModel(renderer, matrix);
     rdrDrawTriangles(renderer, vertices.data(), (int)vertices.size());
     rdrSetModel(renderer, matrix2);
     rdrDrawTriangles(renderer, vertices.data(), (int)vertices.size());
+    rdrSetModel(renderer, matrix3);
+    rdrDrawTrianglesLines(renderer, vertices.data(), (int)vertices.size());
 
     time += deltaTime;
 }

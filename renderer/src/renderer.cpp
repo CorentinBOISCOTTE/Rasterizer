@@ -20,22 +20,11 @@ rdrImpl* rdrInit(float* colorBuffer32Bits, float* depthBuffer, int width, int he
     renderer->viewport = Viewport{ 0, 0, width, height };
     renderer->model = mat4::identity();
 
-    renderer->fb.depthBuffer = new float[width * height];
-
-    for (unsigned int y = 0; y < height; y++)
-    {
-        for (unsigned int x = 0; x < width; x++)
-        {
-            renderer->fb.depthBuffer[y, x] = INFINITY;
-        }
-    }
-
     return renderer;
 }
 
 void rdrShutdown(rdrImpl* renderer)
 {
-    delete[] renderer->fb.depthBuffer;
     delete renderer;
 }
 
@@ -164,10 +153,10 @@ void drawTriangle(rdrImpl* renderer, rdrVertex* vertices)
         MVP * localCoords[2],
     };
 
-    /*if (clipCoords[0].xyz >= -clipCoords[0].w || clipCoords[0].xyz <= clipCoords[0].w && clipCoords[0].w <= 0)
+    if (clipCoords[0].xyz >= -clipCoords[0].w || clipCoords[0].xyz <= clipCoords[0].w && clipCoords[0].w <= 0)
         if (clipCoords[1].xyz >= -clipCoords[1].w || clipCoords[1].xyz <= clipCoords[1].w && clipCoords[1].w <= 0)
             if (clipCoords[2].xyz >= -clipCoords[2].w || clipCoords[2].xyz <= clipCoords[2].w && clipCoords[0].w <= 0)
-                return;*/
+                return;
 
     // Clip space (v4) to NDC (v3)
     float3 ndcCoords[3] = {
@@ -188,9 +177,17 @@ void drawTriangle(rdrImpl* renderer, rdrVertex* vertices)
     float4 color2 = { 1.f, 0.f, 1.f, 1.f };
 
     float minX = maths::Min(screenCoords[0].x, maths::Min(screenCoords[1].x, screenCoords[2].x));
+    if (minX < 0.f)
+        minX = 0.f;
     float maxX = maths::Max(screenCoords[0].x, maths::Max(screenCoords[1].x, screenCoords[2].x));
+    if (maxX > renderer->fb.width - 1)
+        maxX = renderer->fb.width - 1;
     float minY = maths::Min(screenCoords[0].y, maths::Min(screenCoords[1].y, screenCoords[2].y));
+    if (minY < 0.f)
+        minY = 0.f;
     float maxY = maths::Max(screenCoords[0].y, maths::Max(screenCoords[1].y, screenCoords[2].y));
+    if (maxY > renderer->fb.height - 1)
+        maxY = renderer->fb.height - 1;
 
     float triangleArea = maths::TriangleArea(screenCoords[0], screenCoords[1], screenCoords[2]);
 
@@ -208,10 +205,10 @@ void drawTriangle(rdrImpl* renderer, rdrVertex* vertices)
 
             if (w1 >= 0.f && w2 >= 0.f && w3 >= 0.f)
             {
-                float z = (w1 + w2 + w3) / 3;
-                if (z < renderer->fb.depthBuffer[y, x])
+                float z = ((screenCoords[0].z * w1) + (screenCoords[1].z * w2) + (screenCoords[2].z * w3));
+                if (z >= renderer->fb.depthBuffer[renderer->fb.width * y + x])
                 {
-                    //renderer->fb.depthBuffer[y, x] = z;
+                    renderer->fb.depthBuffer[renderer->fb.width * y + x] = z;
                     drawPixel(renderer->fb.colorBuffer, renderer->fb.width, renderer->fb.height, x, y, (color0 * w1) + (color1 * w2) + (color2 * w3));
                 }
             }
@@ -225,6 +222,15 @@ void rdrDrawTriangles(rdrImpl* renderer, rdrVertex* vertices, int count)
     for (int i = 0; i < count; i += 3)
     {
         drawTriangle(renderer, &vertices[i]);
+    }
+}
+
+void rdrDrawTrianglesLines(rdrImpl* renderer, rdrVertex* vertices, int count)
+{
+    // Transform vertex list to triangles into colorBuffer
+    for (int i = 0; i < count; i += 3)
+    {
+        drawTriangleLines(renderer, &vertices[i]);
     }
 }
 

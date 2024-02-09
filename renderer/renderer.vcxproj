@@ -91,6 +91,7 @@
     <ClCompile Include="..\third_party\src\imgui_draw.cpp" />
     <ClCompile Include="..\third_party\src\imgui_widgets.cpp" />
     <ClCompile Include="src\renderer.cpp" />
+    <ClCompile Include="Textures.cpp" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">

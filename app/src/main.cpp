@@ -17,8 +17,6 @@
 
 #include "framebuffer.hpp"
 
-#include <iostream>
-
 // Set to 0 to disable high perf GPU
 #if 1
 extern "C"

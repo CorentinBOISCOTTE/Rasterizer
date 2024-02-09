@@ -44,5 +44,6 @@
     <ClCompile Include="..\third_party\src\imgui_widgets.cpp">
       <Filter>private\third_party</Filter>
     </ClCompile>
+    <ClCompile Include="Textures.cpp" />
   </ItemGroup>
 </Project>
